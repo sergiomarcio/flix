@@ -1,10 +1,10 @@
-import { MovieOscarBadgeService, OscarBadgeComponent } from '../movies/oscar-badge/oscar-badge.component';
 import { CommonModule, Location } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription, finalize, forkJoin, from, map, mergeMap } from 'rxjs';
-import { SupabaseService, WatchStatus, SeriesStatus } from '../../services/supabase.service';
+import { SeriesStatus, SupabaseService, WatchStatus } from '../../services/supabase.service';
 import { PersonDetails, TmdbService } from '../../services/tmdb.service';
+import { MovieOscarBadgeService, OscarBadgeComponent } from '../movies/oscar-badge/oscar-badge.component';
 
 interface CreditEntry {
   id: number;
@@ -22,7 +22,10 @@ interface CreditGroup {
   credits: CreditEntry[];
 }
 
+type MediaFilter = 'all' | 'movie' | 'tv';
+
 interface PersonState {
+  mediaFilter?: MediaFilter;
   oscarFilter?: 'all' | 'oscar';
   activeGroup: string;
   sortBy: 'name' | 'year';
@@ -41,6 +44,7 @@ export class PersonComponent implements OnInit, OnDestroy {
   person: PersonDetails | null = null;
   groups: CreditGroup[] = [];
   activeGroup = 'actor';
+  mediaFilter: MediaFilter = 'all';
   oscarFilter: 'all' | 'oscar' = 'all';
   loadingOscars = false;
   private oscarResults = new Map<number, boolean>();
@@ -73,6 +77,8 @@ export class PersonComponent implements OnInit, OnDestroy {
       const state: PersonState = JSON.parse(saved);
       this.activeGroup = state.activeGroup;
       this.oscarFilter = state.oscarFilter === 'oscar' ? 'oscar' : 'all';
+      this.mediaFilter = state.mediaFilter === 'movie' || state.mediaFilter === 'tv' ? state.mediaFilter : 'all';
+      if (this.mediaFilter === 'tv') this.oscarFilter = 'all';
       this.sortBy = state.sortBy;
       this.sortDir = state.sortDir;
     }
@@ -92,6 +98,7 @@ export class PersonComponent implements OnInit, OnDestroy {
     if (this.savingState) {
       sessionStorage.setItem(this.stateKey, JSON.stringify({
         activeGroup: this.activeGroup,
+        mediaFilter: this.mediaFilter,
         oscarFilter: this.oscarFilter,
         sortBy: this.sortBy,
         sortDir: this.sortDir,
@@ -204,8 +211,15 @@ export class PersonComponent implements OnInit, OnDestroy {
     });
   }
 
+  setMediaFilter(filter: MediaFilter): void {
+    this.mediaFilter = filter;
+    if (filter === 'tv') this.oscarFilter = 'all';
+    this.loadOscarFilter();
+  }
+
   setOscarFilter(filter: 'all' | 'oscar'): void {
     this.oscarFilter = filter;
+    if (filter === 'oscar' && this.mediaFilter === 'tv') this.mediaFilter = 'movie';
     this.loadOscarFilter();
   }
 
@@ -240,8 +254,8 @@ export class PersonComponent implements OnInit, OnDestroy {
 
   get activeCredits(): CreditEntry[] {
     const group = this.groups.find(g => g.key === this.activeGroup);
-    const base = (group?.credits ?? []).filter(c => this.oscarFilter === 'all' ||
-      (c.type === 'movie' && this.oscarResults.get(c.id) === true));
+    const base = (group?.credits ?? []).filter(c => (this.mediaFilter === 'all' || c.type === this.mediaFilter) && (this.oscarFilter === 'all' ||
+      (c.type === 'movie' && this.oscarResults.get(c.id) === true)));
     return [...base].sort((a, b) => {
       if (this.sortBy === 'name') {
         const cmp = a.title.localeCompare(b.title);
@@ -290,7 +304,8 @@ export class PersonComponent implements OnInit, OnDestroy {
     this.savingState = false;
     sessionStorage.setItem(this.stateKey, JSON.stringify({
       activeGroup: this.activeGroup,
-        oscarFilter: this.oscarFilter,
+      mediaFilter: this.mediaFilter,
+      oscarFilter: this.oscarFilter,
       sortBy: this.sortBy,
       sortDir: this.sortDir,
       scrollY: window.scrollY

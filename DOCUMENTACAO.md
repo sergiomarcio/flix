@@ -499,3 +499,12 @@ Na filmografia, a ordem dos indicadores é **Oscar, Filme**. O tipo de produçã
 Acima das abas da filmografia existem apenas duas opções: **Todos** (padrão) e **Filmes com Oscar**. Todos inclui filmes e séries. Filmes com Oscar mostra apenas filmes com vitória confirmada na base local, na aba selecionada, respeitando a ordenação por ano ou nome. As contagens das abas continuam indicando o total de créditos. O filtro acompanha a troca de aba e fica salvo junto da ordenação ao abrir um filme e voltar.
 
 O filtro consulta todos os filmes da aba, inclusive os que ainda não estavam visíveis, com até quatro consultas simultâneas pelo MovieOscarBadgeService, reutilizando seu cache. Há mensagem de consulta em andamento e resultados progressivos; o estado vazio aparece somente ao concluir. Trocar de aba, selecionar Todos ou sair da página cancela as assinaturas anteriores. A cobertura e as limitações são as mesmas do selo: erros, IMDb ausente ou registros incompletos podem omitir vencedores.
+
+
+## Filtro por tipo na pessoa
+
+No perfil da pessoa, use **Todos os tipos** (padrao), **Filmes** ou **Séries** acima da filmografia. O filtro acompanha a troca de aba e a ordem por ano ou nome. As contagens das abas mostram o total sem filtros. Sem correspondencias, aparece a mensagem de nenhum resultado.
+
+PersonComponent filtra pelo campo type dos creditos ja carregados, sem novas consultas ao TMDB. O mediaFilter fica em sessionStorage por pessoa junto dos demais filtros ao abrir um titulo ou sair do componente, sendo restaurado ao retornar. Estados antigos usam Todos os tipos. O botao Voltar do perfil continua limpando o estado.
+
+Selecionar Séries desativa e oculta o filtro de Oscar e cancela consultas pendentes. Em Filmes ou Todos os tipos, o controle reaparece em Todos e pode ser combinado com o tipo escolhido. A lista depende dos creditos do TMDB e continua omitindo producoes sem data.

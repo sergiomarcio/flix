@@ -26,15 +26,22 @@
 
     <!-- Controls -->
     <div class="controls">
-      <div class="type-tabs oscar-filter" role="group" aria-label="Filtrar por Oscar">
-        <button [class.active]="oscarFilter === 'all'" [attr.aria-pressed]="oscarFilter === 'all'" (click)="setOscarFilter('all')">Todos</button>
-        <button [class.active]="oscarFilter === 'oscar'" [attr.aria-pressed]="oscarFilter === 'oscar'" (click)="setOscarFilter('oscar')">Filmes com Oscar</button>
+      <div class="type-tabs" role="group" aria-label="Filtrar por tipo de produção">
+        <button [class.active]="mediaFilter === 'all'" [attr.aria-pressed]="mediaFilter === 'all'"
+          (click)="setMediaFilter('all')">Todos os tipos</button>
+        <button [class.active]="mediaFilter === 'movie'" [attr.aria-pressed]="mediaFilter === 'movie'"
+          (click)="setMediaFilter('movie')">Filmes</button>
+        <button [class.active]="mediaFilter === 'tv'" [attr.aria-pressed]="mediaFilter === 'tv'"
+          (click)="setMediaFilter('tv')">Séries</button>
+      </div>
+      <div *ngIf="mediaFilter !== 'tv'" class="type-tabs oscar-filter" role="group" aria-label="Filtrar por Oscar">
+        <button [class.active]="oscarFilter === 'all'" [attr.aria-pressed]="oscarFilter === 'all'"
+          (click)="setOscarFilter('all')">Todos</button>
+        <button [class.active]="oscarFilter === 'oscar'" [attr.aria-pressed]="oscarFilter === 'oscar'"
+          (click)="setOscarFilter('oscar')">Filmes com Oscar</button>
       </div>
       <div class="type-tabs">
-        <button
-          *ngFor="let g of groups"
-          [class.active]="activeGroup === g.key"
-          (click)="setGroup(g.key)">
+        <button *ngFor="let g of groups" [class.active]="activeGroup === g.key" (click)="setGroup(g.key)">
           {{ g.label }} <span class="tab-count">{{ g.credits.length }}</span>
         </button>
       </div>
@@ -61,8 +68,8 @@
             <div class="credit-badges">
               <app-oscar-badge *ngIf="c.type === 'movie'" [movieId]="c.id"></app-oscar-badge>
               <span class="type-badge" [class.movie]="c.type === 'movie'" [class.tv]="c.type === 'tv'">
-              {{ c.type === 'movie' ? 'Filme' : 'Série' }}
-            </span>
+                {{ c.type === 'movie' ? 'Filme' : 'Série' }}
+              </span>
             </div>
           </div>
           <span class="credit-year">{{ getYear(c.date) }}</span>
@@ -70,7 +77,8 @@
           <span class="user-status" *ngIf="getStatus(c)" [class]="getStatus(c)!">{{ statusLabel(getStatus(c)) }}</span>
         </div>
       </div>
-      <p class="empty" *ngIf="activeCredits.length === 0 && !loadingOscars">{{ oscarFilter === 'oscar' ? 'Nenhum filme com Oscar encontrado nesta aba na base consultada.' : 'Nenhum resultado.' }}</p>
+      <p class="empty" *ngIf="activeCredits.length === 0 && !loadingOscars">{{ oscarFilter === 'oscar' ? 'Nenhum filme
+        com Oscar encontrado nesta aba na base consultada.' : 'Nenhum resultado.' }}</p>
     </div>
 
   </ng-container>

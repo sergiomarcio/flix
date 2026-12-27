@@ -257,6 +257,8 @@ export class ManualComponent {
           tips: [
             'Veja os filmes e séries em que a pessoa participou, com poster e ano.',
             'Clique em qualquer título da filmografia para ir diretamente ao detalhe do filme ou da série.',
+            'Use Todos os tipos, Filmes ou Séries para filtrar a filmografia em qualquer aba. A escolha fica salva ao abrir um título e voltar. As contagens das abas mostram o total sem filtros.',
+            'Selecionar Séries desativa e oculta o filtro de Oscar. Ele volta em Todos ao selecionar Filmes ou Todos os tipos.',
             'Use "← Voltar" para retornar à busca de pessoas.'
           ]
         }
